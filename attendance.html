@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance - Smart Attendance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 2rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 2rem;
+        }
+        
+        .video-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        .video-container {
+            text-align: center;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+        
+        #video-feed {
+            border-radius: 10px;
+            max-width: 100%;
+            display: none;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            margin: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .video-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">🎓 Smart Attendance</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/register">Register</a>
+            <a href="/attendance">Attendance</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="card">
+            <h1>Mark Attendance</h1>
+            
+            <div class="video-section">
+                <div class="video-container">
+                    <h3>Live Camera</h3>
+                    <img id="video-feed" src="" alt="Video Feed">
+                    <div id="attendance-status" class="status"></div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <button class="btn btn-success" onclick="startRecognition()">Start Recognition</button>
+                        <button class="btn btn-danger" onclick="stopRecognition()">Stop</button>
+                    </div>
+                </div>
+                
+                <div class="video-container">
+                    <h3>Instructions</h3>
+                    <ol style="text-align: left; margin: 1rem; color: #555;">
+                        <li>Click "Start Recognition" to begin</li>
+                        <li>Position your face in front of the camera</li>
+                        <li>The system will automatically recognize your face</li>
+                        <li>Attendance will be marked automatically</li>
+                        <li>Click "Stop" when done</li>
+                    </ol>
+                    <div id="recent-marked" style="margin-top: 1rem;">
+                        <h4>Recently Marked:</h4>
+                        <ul id="marked-list" style="list-style: none; padding: 0;"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h1>Attendance Records</h1>
+                <button class="btn btn-primary" onclick="downloadCSV()">Download CSV</button>
+            </div>
+            
+            <div class="table-container">
+                <table id="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Time</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendance-body">
+                        <tr>
+                            <td colspan="4" class="no-data">No attendance records yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let isRecognizing = false;
+        
+        function startRecognition() {
+            const videoFeed = document.getElementById('video-feed');
+            videoFeed.src = '/video_feed_recognize';
+            videoFeed.style.display = 'block';
+            
+            showStatus('Recognition started. Please look at the camera.', 'success');
+            isRecognizing = true;
+            
+            // Refresh attendance table every 5 seconds
+            loadAttendance();
+            setInterval(() => {
+                if (isRecognizing) {
+                    loadAttendance();
+                }
+            }, 5000);
+        }
+        
+        function stopRecognition() {
+            const videoFeed = document.getElementById('video-feed');
+            videoFeed.src = '';
+            videoFeed.style.display = 'none';
+            
+            showStatus('Recognition stopped.', 'error');
+            isRecognizing = false;
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('attendance-status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+        
+        function loadAttendance() {
+            fetch('/get_attendance')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.getElementById('attendance-body');
+                    
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="no-data">No attendance records yet</td></tr>';
+                        return;
+                    }
+                    
+                    // Sort by most recent first
+                    const sortedData = [...data].reverse().slice(0, 50);
+                    
+                    tbody.innerHTML = sortedData.map(row => `
+                        <tr>
+                            <td>${row[0] || '-'}</td>
+                            <td>${row[1] || '-'}</td>
+                            <td>${row[2] || '-'}</td>
+                            <td>${row[3] || 'Present'}</td>
+                        </tr>
+                    `).join('');
+                    
+                    // Update recent marked list
+                    updateRecentMarked(sortedData);
+                })
+                .catch(error => console.error('Error loading attendance:', error));
+        }
+        
+        function updateRecentMarked(data) {
+            const list = document.getElementById('marked-list');
+            const uniqueNames = [...new Set(data.slice(0, 5).map(row => row[0]))];
+            
+            list.innerHTML = uniqueNames.map(name => `<li>✓ ${name}</li>`).join('');
+        }
+        
+        function downloadCSV() {
+            window.location.href = '/download_attendance';
+        }
+        
+        // Load attendance on page load
+        loadAttendance();
+    </script>
+</body>
+</html>

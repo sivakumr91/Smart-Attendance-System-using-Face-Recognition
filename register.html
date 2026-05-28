@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Student - Smart Attendance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 2rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .video-container {
+            margin-top: 2rem;
+            text-align: center;
+        }
+        
+        #video-feed {
+            border-radius: 10px;
+            max-width: 100%;
+            display: none;
+        }
+        
+        .status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .instructions ol {
+            margin-left: 1.5rem;
+            color: #555;
+        }
+        
+        .instructions li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">🎓 Smart Attendance</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/register">Register</a>
+            <a href="/attendance">Attendance</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="card">
+            <h1>Register New Student</h1>
+            
+            <div class="instructions">
+                <h3>How to Register:</h3>
+                <ol>
+                    <li>Enter the student's name and ID</li>
+                    <li>Click "Start Capture" to begin capturing face images</li>
+                    <li>Position your face in front of the camera</li>
+                    <li>The system will automatically capture 20+ images</li>
+                    <li>Click "Train Model" to train the face recognition model</li>
+                </ol>
+            </div>
+            
+            <div class="two-column">
+                <div>
+                    <div class="form-group">
+                        <label for="student-name">Student Name</label>
+                        <input type="text" id="student-name" placeholder="Enter student name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="student-id">Student ID</label>
+                        <input type="text" id="student-id" placeholder="Enter student ID">
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="startCapture()">Start Capture</button>
+                    <button class="btn btn-primary" onclick="trainModel()" style="background: #28a745; margin-top: 1rem;">Train Model</button>
+                </div>
+                
+                <div class="video-container">
+                    <img id="video-feed" src="" alt="Video Feed">
+                    <div id="capture-status" class="status"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function startCapture() {
+            const name = document.getElementById('student-name').value.trim();
+            const studentId = document.getElementById('student-id').value.trim();
+            
+            if (!name || !studentId) {
+                showStatus('Please enter name and student ID', 'error');
+                return;
+            }
+            
+            // Show video feed
+            const videoFeed = document.getElementById('video-feed');
+            videoFeed.src = `/video_feed/${name}`;
+            videoFeed.style.display = 'block';
+            
+            showStatus('Capturing faces... Please position your face in front of the camera', 'success');
+            
+            // Capture for 10 seconds then stop
+            setTimeout(() => {
+                showStatus(`Face capture completed for ${name}! Now train the model.`, 'success');
+            }, 10000);
+        }
+        
+        function trainModel() {
+            showStatus('Training model... This may take a moment.', 'success');
+            
+            fetch('/train')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showStatus(`Model trained successfully! ${data.message}`, 'success');
+                    } else {
+                        showStatus(`Error: ${data.message}`, 'error');
+                    }
+                })
+                .catch(error => {
+                    showStatus(`Error: ${error}`, 'error');
+                });
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('capture-status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+    </script>
+</body>
+</html>
